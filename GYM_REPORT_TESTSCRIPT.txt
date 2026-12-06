@@ -1,0 +1,86 @@
+SET SERVEROUTPUT ON SIZE UNLIMITED;
+
+-- ================================================================
+-- TEST 1: DEFAULT REPORT
+-- PURPOSE:
+-- Executes the report using the default date range:
+-- 01-JAN-2026 to the current system date.
+-- ================================================================
+
+BEGIN
+    GFMS_REPORT_GM.SP_GYM_ANALYTICS_REPORT_GM;
+END;
+/
+
+-- ================================================================
+-- TEST 2: JANUARY 2026 REPORT
+-- PURPOSE:
+-- Generates analytics for January 2026 only.
+-- ================================================================
+
+BEGIN
+    GFMS_REPORT_GM.SP_GYM_ANALYTICS_REPORT_GM(
+        P_FROM_DATE => DATE '2026-01-01',
+        P_TO_DATE   => DATE '2026-01-31'
+    );
+END;
+/
+
+-- ================================================================
+-- TEST 3: NOVEMBER 2026 REPORT
+-- PURPOSE:
+-- Generates analytics for November 2026 only.
+-- ================================================================
+
+BEGIN
+    GFMS_REPORT_GM.SP_GYM_ANALYTICS_REPORT_GM(
+        P_FROM_DATE => DATE '2026-11-01',
+        P_TO_DATE   => DATE '2026-11-30'
+    );
+END;
+/
+
+-- ================================================================
+-- TEST 4: INVALID DATE RANGE
+-- PURPOSE:
+-- Verifies that the report rejects a starting date later
+-- than the ending date.
+-- ================================================================
+
+BEGIN
+    GFMS_REPORT_GM.SP_GYM_ANALYTICS_REPORT_GM(
+        P_FROM_DATE => DATE '2026-11-30',
+        P_TO_DATE   => DATE '2026-11-01'
+    );
+END;
+/
+
+-- ================================================================
+-- TEST 5: NULL DATE VALIDATION
+-- PURPOSE:
+-- Verifies that the report rejects missing date parameters.
+-- ================================================================
+
+BEGIN
+    GFMS_REPORT_GM.SP_GYM_ANALYTICS_REPORT_GM(
+        P_FROM_DATE => NULL,
+        P_TO_DATE   => DATE '2026-11-30'
+    );
+END;
+/
+
+-- ================================================================
+-- TEST 6: PACKAGE SPECIFICATION COMPILATION
+-- PURPOSE:
+-- Checks whether the package specification has errors.
+-- ================================================================
+
+SHOW ERRORS PACKAGE GFMS_REPORT_GM;
+
+-- ================================================================
+-- TEST 7: PACKAGE BODY COMPILATION
+-- PURPOSE:
+-- Checks whether the package body has errors.
+-- ================================================================
+
+SHOW ERRORS PACKAGE BODY GFMS_REPORT_GM;

@@ -1,0 +1,164 @@
+ 
+-- =========================================================
+-- 1. MEMBERSHIP_PLANS_GM
+-- =========================================================
+ 
+CREATE TABLE MEMBERSHIP_PLANS_GM
+(
+    PLAN_ID          NUMBER(10) PRIMARY KEY,
+    PLAN_NAME        VARCHAR2(60) NOT NULL,
+    DURATION_MONTHS  NUMBER(10) NOT NULL,
+    PRICE            NUMBER(8,2) NOT NULL,
+ 
+    CONSTRAINT UQ_MEMBERSHIP_PLAN_NAME_GM
+        UNIQUE (PLAN_NAME),
+ 
+    CONSTRAINT CK_MEMBERSHIP_DURATION_GM
+        CHECK (DURATION_MONTHS > 0),
+ 
+    CONSTRAINT CK_MEMBERSHIP_PRICE_GM
+        CHECK (PRICE > 0)
+);
+ 
+ 
+
+ 
+ 
+-- =========================================================
+-- 2. MEMBERS_GM
+-- =========================================================
+ 
+CREATE TABLE MEMBERS_GM
+(
+    MEMBER_ID             NUMBER(10) PRIMARY KEY,
+    FIRST_NAME            VARCHAR2(50) NOT NULL,
+    LAST_NAME             VARCHAR2(50) NOT NULL,
+    PHONE                 VARCHAR2(20) NOT NULL,
+    EMAIL                 VARCHAR2(100) NOT NULL,
+    PLAN_ID               NUMBER(10) NOT NULL,
+    MEMBERSHIP_START_DATE DATE NOT NULL,
+    MEMBERSHIP_END_DATE   DATE NOT NULL,
+    STATUS                VARCHAR2(10) NOT NULL,
+ 
+    CONSTRAINT UQ_MEMBERS_EMAIL_GM
+        UNIQUE (EMAIL),
+ 
+    CONSTRAINT UQ_MEMBERS_PHONE_GM
+        UNIQUE (PHONE),
+ 
+    CONSTRAINT FK_MEMBERS_PLAN_GM
+        FOREIGN KEY (PLAN_ID)
+        REFERENCES MEMBERSHIP_PLANS_GM(PLAN_ID),
+ 
+    CONSTRAINT CK_MEMBERS_STATUS_GM
+        CHECK (STATUS IN ('ACTIVE', 'EXPIRED', 'CANCELLED')),
+ 
+    CONSTRAINT CK_MEMBER_DATES_GM
+        CHECK (MEMBERSHIP_END_DATE > MEMBERSHIP_START_DATE)
+);
+ 
+ 
+-- =========================================================
+-- 3. TRAINERS_GM
+-- =========================================================
+ 
+CREATE TABLE TRAINERS_GM
+(
+    TRAINER_ID      NUMBER(10) PRIMARY KEY,
+    FIRST_NAME      VARCHAR2(50) NOT NULL,
+    LAST_NAME       VARCHAR2(50) NOT NULL,
+    SPECIALIZATION  VARCHAR2(100) NOT NULL,
+    PHONE           VARCHAR2(20) NOT NULL,
+    STATUS          VARCHAR2(10) NOT NULL,
+ 
+    CONSTRAINT UQ_TRAINERS_PHONE_GM
+        UNIQUE (PHONE),
+ 
+    CONSTRAINT CK_TRAINERS_STATUS_GM
+        CHECK (STATUS IN ('ACTIVE', 'INACTIVE'))
+);
+ 
+ 
+-- =========================================================
+-- 4. CLASS_SCHEDULE_GM
+-- =========================================================
+ 
+CREATE TABLE CLASS_SCHEDULE_GM
+(
+    CLASS_ID     NUMBER(10) PRIMARY KEY,
+    CLASS_NAME   VARCHAR2(100) NOT NULL,
+    TRAINER_ID   NUMBER(10) NOT NULL,
+    CLASS_DATE   DATE NOT NULL,
+    START_TIME   VARCHAR2(8) NOT NULL,
+    END_TIME     VARCHAR2(8) NOT NULL,
+    CAPACITY     NUMBER(10) NOT NULL,
+ 
+    CONSTRAINT FK_CLASS_TRAINER_GM
+        FOREIGN KEY (TRAINER_ID)
+        REFERENCES TRAINERS_GM(TRAINER_ID),
+ 
+    CONSTRAINT CK_CLASS_CAPACITY_GM
+        CHECK (CAPACITY > 0),
+ 
+    CONSTRAINT CK_CLASS_TIME_GM
+        CHECK (END_TIME > START_TIME)
+);
+ 
+ 
+-- =========================================================
+-- 5. BOOKINGS_GM
+-- =========================================================
+ 
+CREATE TABLE BOOKINGS_GM
+(
+    BOOKING_ID   NUMBER(10) PRIMARY KEY,
+    CLASS_ID     NUMBER(10) NOT NULL,
+    MEMBER_ID    NUMBER(10) NOT NULL,
+    BOOKING_DATE DATE NOT NULL,
+    STATUS       VARCHAR2(10) NOT NULL,
+ 
+    CONSTRAINT FK_BOOKINGS_CLASS_GM
+        FOREIGN KEY (CLASS_ID)
+        REFERENCES CLASS_SCHEDULE_GM(CLASS_ID),
+ 
+    CONSTRAINT FK_BOOKINGS_MEMBER_GM
+        FOREIGN KEY (MEMBER_ID)
+        REFERENCES MEMBERS_GM(MEMBER_ID),
+ 
+    CONSTRAINT UQ_BOOKING_CLASS_MEMBER_GM
+        UNIQUE (CLASS_ID, MEMBER_ID),
+ 
+    CONSTRAINT CK_BOOKING_STATUS_GM
+        CHECK (STATUS IN
+        ('BOOKED', 'ATTENDED', 'CANCELLED', 'NO_SHOW'))
+);
+ 
+ 
+-- =========================================================
+-- 6. PAYMENTS_GM
+-- =========================================================
+ 
+CREATE TABLE PAYMENTS_GM
+(
+    PAYMENT_ID    NUMBER(10) PRIMARY KEY,
+    MEMBER_ID     NUMBER(10) NOT NULL,
+    PLAN_ID       NUMBER(10) NOT NULL,
+    PAYMENT_DATE  DATE NOT NULL,
+    AMOUNT_PAID   NUMBER(8,2) NOT NULL,
+    PAYMENT_MODE  VARCHAR2(15) NOT NULL,
+ 
+    CONSTRAINT FK_PAYMENTS_MEMBER_GM
+        FOREIGN KEY (MEMBER_ID)
+        REFERENCES MEMBERS_GM(MEMBER_ID),
+ 
+    CONSTRAINT FK_PAYMENTS_PLAN_GM
+        FOREIGN KEY (PLAN_ID)
+        REFERENCES MEMBERSHIP_PLANS_GM(PLAN_ID),
+ 
+    CONSTRAINT CK_PAYMENT_AMOUNT_GM
+        CHECK (AMOUNT_PAID > 0),
+ 
+    CONSTRAINT CK_PAYMENT_MODE_GM
+        CHECK (PAYMENT_MODE IN ('CASH', 'CARD', 'UPI'))
+);
+ 
